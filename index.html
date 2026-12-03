@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0d12">
-<title>PROCAM AI STUDIO</title>
+<title>PROCAM AI STUDIO V3</title>
 <style>
 :root{--bg:#090b10;--panel:#141923;--panel2:#1b2230;--line:#293140;--gold:#d8bd88;--txt:#f5f6f8;--muted:#9ba5b4}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#253044 0,#0b0d12 48%);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
@@ -38,41 +38,7634 @@ input[type=range]{width:100%;accent-color:#d8bd88}
 .compare{width:100%;margin-top:10px}
 .note{font-size:10px;line-height:1.5;color:#8792a1;margin-top:12px}
 footer{text-align:center;color:#697484;font-size:10px;padding:12px 0 25px;letter-spacing:.6px}
+.photo-meta{margin-top:9px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#0c1119;color:var(--muted);font-size:11px;line-height:1.5}
+.export-settings{margin-top:20px;padding:13px;border:1px solid var(--line);border-radius:15px;background:#0d131d}
+.export-label{display:block;color:var(--muted);font-size:11px;margin:8px 0 6px}
+.export-select{width:100%;padding:12px;border-radius:11px;border:1px solid #394353;background:#171e29;color:var(--txt);font:inherit;font-size:12px}
+button:disabled{opacity:.42;cursor:not-allowed}
+@media(max-width:380px){.presets{grid-template-columns:repeat(2,1fr)}header{padding-left:14px;padding-right:14px}.pill{font-size:9px}}
 @media(min-width:700px){main{padding-left:24px;padding-right:24px}.workspace{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;align-items:start}.workspace .panel{margin-top:0}.intro h2{font-size:34px}}
+.preset-card{min-height:66px;display:flex;flex-direction:column;justify-content:center;gap:5px}.preset-card small{color:var(--muted);font-size:9px}.preset-card.active{outline:1px solid var(--gold)}
+#presetSearch:focus,#presetCategory:focus{outline:1px solid var(--gold)}
 </style>
 </head>
 <body>
 <header>
- <div class="brand"><div class="logo">P</div><div><h1>PROCAM AI STUDIO</h1><div class="sub">NATURAL PHOTO LAB</div></div></div>
- <div class="pill">STUDIO V3</div>
+ <div class="brand"><div class="logo">P</div><div><h1>PROCAM AI STUDIO</h1><div class="sub">MOBILE PHOTO LAB · VERSION 3</div></div></div>
+ <div class="pill">STUDIO V3 · PRO EDITION</div>
 </header>
 <main>
- <section class="intro"><h2>Make every shot<br><span style="color:var(--gold)">feel professional.</span></h2><p>Satu sentuhan untuk tone otomatis bergaya fotografer: seimbangkan cahaya, kontras, warna, dan detail dengan hasil tetap natural.</p></section>
+ <section class="intro"><h2>Make every shot<br><span style="color:var(--gold)">feel professional.</span></h2><p>Perhalus foto dengan karakter natural. Atur cahaya, warna, detail, lalu simpan hasilnya dalam kualitas tinggi.</p></section>
  <div class="workspace">
   <section class="panel">
    <div class="section-title"><strong>01 / IMPORT PHOTO</strong><span class="hint">JPG · PNG · WEBP</span></div>
    <label class="upload" for="file"><div class="upicon">＋</div><b>Pilih foto dari iPhone</b><small>Ketuk untuk membuka galeri foto</small></label>
    <input id="file" type="file" accept="image/*">
    <div class="preview-wrap" id="previewWrap"><img id="preview" alt="Pratinjau foto"><div class="preview-label" id="previewLabel">EDIT PREVIEW</div></div>
+   <div class="photo-meta" id="photoMeta" aria-live="polite">Belum ada foto dipilih</div>
    <div class="empty" id="empty">Foto yang kamu pilih akan tampil di sini.</div>
    <div class="actions"><button class="btn secondary" id="compareBtn" disabled>Tekan untuk lihat asli</button><button class="btn secondary" id="resetBtn" disabled>Reset</button></div>
   </section>
   <section class="panel">
-   <div class="section-title"><strong>02 / QUICK LOOK</strong><span class="hint">AUTO PRO TONE</span></div>
+   <div class="section-title"><strong>02 / QUICK LOOK</strong><span class="hint">NATURAL COLOR</span></div>
    <div class="presets">
     <button class="preset active" data-preset="natural"><span>◉</span>Natural Pro</button>
     <button class="preset" data-preset="portrait"><span>✧</span>Portrait Soft</button>
     <button class="preset" data-preset="film"><span>▧</span>Clean Film</button>
    </div>
-   <div class="section-title" style="margin-top:23px"><strong>03 / MANUAL TUNING</strong><span class="hint">LIVE ADJUST</span></div>
+   <div class="section-title" style="margin-top:23px"><strong>03 / PRO PRESET LIBRARY</strong><span class="hint" id="presetCount">120 LOOKS</span></div>
+   <input id="presetSearch" type="search" placeholder="Cari preset: portrait, cinematic, wedding..." style="display:block;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0e131c;color:var(--txt);margin-bottom:9px">
+   <select id="presetCategory" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0e131c;color:var(--txt);margin-bottom:10px"><option value="All">Semua kategori</option></select>
+   <div class="control"><div class="control-head"><label for="presetStrength">Preset intensity</label><span id="presetStrengthVal">100%</span></div><input id="presetStrength" type="range" min="0" max="100" value="100"></div>
+   <div id="proPresets" class="presets" style="max-height:330px;overflow:auto;padding-right:3px"></div>
+   <div class="section-title" style="margin-top:23px"><strong>04 / MANUAL TUNING</strong><span class="hint">LIVE ADJUST</span></div>
    <div id="controls"></div>
-   <div class="actions"><button class="btn primary" id="autoBtn" disabled>✦ AUTO PRO EDIT</button><button class="btn secondary" id="exportBtn" disabled>⇩ EXPORT PHOTO</button></div>
-   <div class="note">Pemrosesan dilakukan di browser perangkat. Hasil akhir bergantung pada kualitas foto sumber. AUTO PRO menganalisis terang-gelap dan saturasi foto untuk memberi koreksi awal. Ini adalah pemrosesan gambar otomatis lokal, bukan model AI generatif atau pemulihan detail yang tidak tertangkap kamera.</div>
+   <div class="export-settings">
+    <div class="section-title"><strong>05 / EXPORT QUALITY</strong><span class="hint">HIGH QUALITY JPEG</span></div>
+    <label class="export-label" for="exportSize">Ukuran hasil</label>
+    <select id="exportSize" class="export-select">
+     <option value="4096" selected>4K · hingga 4096 px</option>
+     <option value="6000">Original · hingga 6000 px</option>
+     <option value="1920">Full HD · 1920 px</option>
+    </select>
+   </div>
+   <div class="actions"><button class="btn primary" id="autoBtn" disabled>✦ AUTO NATURAL</button><button class="btn secondary" id="exportBtn" disabled>⇩ EXPORT PHOTO</button></div>
+   <div class="note">Pemrosesan dilakukan di browser perangkat. Hasil akhir bergantung pada kualitas foto sumber. Aplikasi ini memakai enhancement berbasis pengaturan gambar, bukan model AI generatif atau pemulihan detail yang tidak tertangkap kamera.</div>
   </section>
  </div>
  <footer>PROCAM AI STUDIO · CRAFTED FOR MOBILE PHOTOGRAPHY</footer>
 </main>
 <script>
+// PROCAM AI STUDIO V3 — 120 preset recipes + mobile export controls
+// EV for exposure; other sliders generally use -100..100.
+window.PHOTO_PRESETS = [
+  {
+    "id": "cinematic-01",
+    "name": "Teal Orange",
+    "category": "Cinematic",
+    "settings": {
+      "exposure": 0.06,
+      "contrast": 12,
+      "highlights": -25,
+      "shadows": 20,
+      "whites": 4,
+      "blacks": -8,
+      "temperature": 6,
+      "tint": 0,
+      "saturation": 0,
+      "vibrance": 6,
+      "clarity": 4,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": -8,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "cinematic-02",
+    "name": "Moody Cinema",
+    "category": "Cinematic",
+    "settings": {
+      "exposure": -0.17,
+      "contrast": 18,
+      "highlights": -33,
+      "shadows": 25,
+      "whites": 8,
+      "blacks": -13,
+      "temperature": -1,
+      "tint": 2,
+      "saturation": 3,
+      "vibrance": 10,
+      "clarity": 8,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": -8,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "cinematic-03",
+    "name": "Soft Film",
+    "category": "Cinematic",
+    "settings": {
+      "exposure": -0.29,
+      "contrast": 24,
+      "highlights": -41,
+      "shadows": 30,
+      "whites": 12,
+      "blacks": -18,
+      "temperature": -6,
+      "tint": 4,
+      "saturation": 6,
+      "vibrance": 14,
+      "clarity": 12,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": -8,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "cinematic-04",
+    "name": "Golden Frame",
+    "category": "Cinematic",
+    "settings": {
+      "exposure": -0.03,
+      "contrast": 30,
+      "highlights": -49,
+      "shadows": 35,
+      "whites": 4,
+      "blacks": -23,
+      "temperature": 3,
+      "tint": 0,
+      "saturation": 9,
+      "vibrance": 18,
+      "clarity": 16,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": -8,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "cinematic-05",
+    "name": "Blue Hour",
+    "category": "Cinematic",
+    "settings": {
+      "exposure": 0.02,
+      "contrast": 12,
+      "highlights": -25,
+      "shadows": 40,
+      "whites": 8,
+      "blacks": -8,
+      "temperature": 5,
+      "tint": 2,
+      "saturation": 0,
+      "vibrance": 22,
+      "clarity": 4,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": -8,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "cinematic-06",
+    "name": "Drama Contrast",
+    "category": "Cinematic",
+    "settings": {
+      "exposure": -0.25,
+      "contrast": 18,
+      "highlights": -33,
+      "shadows": 20,
+      "whites": 12,
+      "blacks": -13,
+      "temperature": -4,
+      "tint": 4,
+      "saturation": 3,
+      "vibrance": 6,
+      "clarity": 8,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": -8,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "cinematic-07",
+    "name": "Muted Teal",
+    "category": "Cinematic",
+    "settings": {
+      "exposure": -0.23,
+      "contrast": 24,
+      "highlights": -41,
+      "shadows": 25,
+      "whites": 4,
+      "blacks": -18,
+      "temperature": -4,
+      "tint": 0,
+      "saturation": 6,
+      "vibrance": 10,
+      "clarity": 12,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": -8,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "cinematic-08",
+    "name": "Warm Shadows",
+    "category": "Cinematic",
+    "settings": {
+      "exposure": 0.03,
+      "contrast": 30,
+      "highlights": -49,
+      "shadows": 30,
+      "whites": 8,
+      "blacks": -23,
+      "temperature": 6,
+      "tint": 2,
+      "saturation": 9,
+      "vibrance": 14,
+      "clarity": 16,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": -8,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "cinematic-09",
+    "name": "Cinema Matte",
+    "category": "Cinematic",
+    "settings": {
+      "exposure": -0.05,
+      "contrast": 12,
+      "highlights": -25,
+      "shadows": 35,
+      "whites": 12,
+      "blacks": -8,
+      "temperature": 2,
+      "tint": 4,
+      "saturation": 0,
+      "vibrance": 18,
+      "clarity": 4,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": -8,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "cinematic-10",
+    "name": "Neon Noir",
+    "category": "Cinematic",
+    "settings": {
+      "exposure": -0.29,
+      "contrast": 18,
+      "highlights": -33,
+      "shadows": 40,
+      "whites": 4,
+      "blacks": -13,
+      "temperature": -6,
+      "tint": 0,
+      "saturation": 3,
+      "vibrance": 22,
+      "clarity": 8,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": -8,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "cinematic-11",
+    "name": "Desert Movie",
+    "category": "Cinematic",
+    "settings": {
+      "exposure": -0.15,
+      "contrast": 24,
+      "highlights": -41,
+      "shadows": 20,
+      "whites": 8,
+      "blacks": -18,
+      "temperature": -1,
+      "tint": 2,
+      "saturation": 6,
+      "vibrance": 6,
+      "clarity": 12,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": -8,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "cinematic-12",
+    "name": "Arctic Film",
+    "category": "Cinematic",
+    "settings": {
+      "exposure": 0.06,
+      "contrast": 30,
+      "highlights": -49,
+      "shadows": 25,
+      "whites": 12,
+      "blacks": -23,
+      "temperature": 6,
+      "tint": 4,
+      "saturation": 9,
+      "vibrance": 10,
+      "clarity": 16,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": -8,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "portrait-01",
+    "name": "Natural Skin",
+    "category": "Portrait",
+    "settings": {
+      "exposure": 0.3,
+      "contrast": 12,
+      "highlights": -25,
+      "shadows": 20,
+      "whites": 4,
+      "blacks": -8,
+      "temperature": 16,
+      "tint": 5,
+      "saturation": 0,
+      "vibrance": 6,
+      "clarity": 4,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 6,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "portrait-02",
+    "name": "Creamy Skin",
+    "category": "Portrait",
+    "settings": {
+      "exposure": 0.07,
+      "contrast": 18,
+      "highlights": -33,
+      "shadows": 25,
+      "whites": 8,
+      "blacks": -13,
+      "temperature": 8,
+      "tint": 7,
+      "saturation": 3,
+      "vibrance": 10,
+      "clarity": 8,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 6,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "portrait-03",
+    "name": "Editorial Warm",
+    "category": "Portrait",
+    "settings": {
+      "exposure": -0.05,
+      "contrast": 24,
+      "highlights": -41,
+      "shadows": 30,
+      "whites": 12,
+      "blacks": -18,
+      "temperature": 3,
+      "tint": 9,
+      "saturation": 6,
+      "vibrance": 14,
+      "clarity": 12,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 6,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "portrait-04",
+    "name": "Soft Beauty",
+    "category": "Portrait",
+    "settings": {
+      "exposure": 0.21,
+      "contrast": 30,
+      "highlights": -49,
+      "shadows": 35,
+      "whites": 4,
+      "blacks": -23,
+      "temperature": 13,
+      "tint": 5,
+      "saturation": 9,
+      "vibrance": 18,
+      "clarity": 16,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 6,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "portrait-05",
+    "name": "Golden Portrait",
+    "category": "Portrait",
+    "settings": {
+      "exposure": 0.26,
+      "contrast": 12,
+      "highlights": -25,
+      "shadows": 40,
+      "whites": 8,
+      "blacks": -8,
+      "temperature": 15,
+      "tint": 7,
+      "saturation": 0,
+      "vibrance": 22,
+      "clarity": 4,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 6,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "portrait-06",
+    "name": "Clean Studio",
+    "category": "Portrait",
+    "settings": {
+      "exposure": -0.01,
+      "contrast": 18,
+      "highlights": -33,
+      "shadows": 20,
+      "whites": 12,
+      "blacks": -13,
+      "temperature": 5,
+      "tint": 9,
+      "saturation": 3,
+      "vibrance": 6,
+      "clarity": 8,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 6,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "portrait-07",
+    "name": "Olive Portrait",
+    "category": "Portrait",
+    "settings": {
+      "exposure": 0.01,
+      "contrast": 24,
+      "highlights": -41,
+      "shadows": 25,
+      "whites": 4,
+      "blacks": -18,
+      "temperature": 5,
+      "tint": 5,
+      "saturation": 6,
+      "vibrance": 10,
+      "clarity": 12,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 6,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "portrait-08",
+    "name": "Pastel Face",
+    "category": "Portrait",
+    "settings": {
+      "exposure": 0.27,
+      "contrast": 30,
+      "highlights": -49,
+      "shadows": 30,
+      "whites": 8,
+      "blacks": -23,
+      "temperature": 16,
+      "tint": 7,
+      "saturation": 9,
+      "vibrance": 14,
+      "clarity": 16,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 6,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "portrait-09",
+    "name": "Fashion Contrast",
+    "category": "Portrait",
+    "settings": {
+      "exposure": 0.19,
+      "contrast": 12,
+      "highlights": -25,
+      "shadows": 35,
+      "whites": 12,
+      "blacks": -8,
+      "temperature": 12,
+      "tint": 9,
+      "saturation": 0,
+      "vibrance": 18,
+      "clarity": 4,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 6,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "portrait-10",
+    "name": "Rosy Glow",
+    "category": "Portrait",
+    "settings": {
+      "exposure": -0.05,
+      "contrast": 18,
+      "highlights": -33,
+      "shadows": 40,
+      "whites": 4,
+      "blacks": -13,
+      "temperature": 3,
+      "tint": 5,
+      "saturation": 3,
+      "vibrance": 22,
+      "clarity": 8,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 6,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "portrait-11",
+    "name": "Bronze Skin",
+    "category": "Portrait",
+    "settings": {
+      "exposure": 0.09,
+      "contrast": 24,
+      "highlights": -41,
+      "shadows": 20,
+      "whites": 8,
+      "blacks": -18,
+      "temperature": 8,
+      "tint": 7,
+      "saturation": 6,
+      "vibrance": 6,
+      "clarity": 12,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 6,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "portrait-12",
+    "name": "Window Light",
+    "category": "Portrait",
+    "settings": {
+      "exposure": 0.3,
+      "contrast": 30,
+      "highlights": -49,
+      "shadows": 25,
+      "whites": 12,
+      "blacks": -23,
+      "temperature": 16,
+      "tint": 9,
+      "saturation": 9,
+      "vibrance": 10,
+      "clarity": 16,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 6,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "street-01",
+    "name": "Urban Grit",
+    "category": "Street",
+    "settings": {
+      "exposure": 0.06,
+      "contrast": 24,
+      "highlights": -25,
+      "shadows": 20,
+      "whites": 4,
+      "blacks": -8,
+      "temperature": 6,
+      "tint": 0,
+      "saturation": 0,
+      "vibrance": 6,
+      "clarity": 4,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "street-02",
+    "name": "Tokyo Night",
+    "category": "Street",
+    "settings": {
+      "exposure": -0.17,
+      "contrast": 30,
+      "highlights": -33,
+      "shadows": 25,
+      "whites": 8,
+      "blacks": -13,
+      "temperature": -1,
+      "tint": 2,
+      "saturation": 3,
+      "vibrance": 10,
+      "clarity": 8,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "street-03",
+    "name": "Rainy Asphalt",
+    "category": "Street",
+    "settings": {
+      "exposure": -0.29,
+      "contrast": 36,
+      "highlights": -41,
+      "shadows": 30,
+      "whites": 12,
+      "blacks": -18,
+      "temperature": -6,
+      "tint": 4,
+      "saturation": 6,
+      "vibrance": 14,
+      "clarity": 12,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "street-04",
+    "name": "Concrete Mono",
+    "category": "Street",
+    "settings": {
+      "exposure": -0.03,
+      "contrast": 42,
+      "highlights": -49,
+      "shadows": 35,
+      "whites": 4,
+      "blacks": -23,
+      "temperature": 3,
+      "tint": 0,
+      "saturation": 9,
+      "vibrance": 18,
+      "clarity": 16,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "street-05",
+    "name": "Street Warmth",
+    "category": "Street",
+    "settings": {
+      "exposure": 0.02,
+      "contrast": 24,
+      "highlights": -25,
+      "shadows": 40,
+      "whites": 8,
+      "blacks": -8,
+      "temperature": 5,
+      "tint": 2,
+      "saturation": 0,
+      "vibrance": 22,
+      "clarity": 4,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "street-06",
+    "name": "Crosswalk Film",
+    "category": "Street",
+    "settings": {
+      "exposure": -0.25,
+      "contrast": 30,
+      "highlights": -33,
+      "shadows": 20,
+      "whites": 12,
+      "blacks": -13,
+      "temperature": -4,
+      "tint": 4,
+      "saturation": 3,
+      "vibrance": 6,
+      "clarity": 8,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "street-07",
+    "name": "Neon Market",
+    "category": "Street",
+    "settings": {
+      "exposure": -0.23,
+      "contrast": 36,
+      "highlights": -41,
+      "shadows": 25,
+      "whites": 4,
+      "blacks": -18,
+      "temperature": -4,
+      "tint": 0,
+      "saturation": 6,
+      "vibrance": 10,
+      "clarity": 12,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "street-08",
+    "name": "Dusty City",
+    "category": "Street",
+    "settings": {
+      "exposure": 0.03,
+      "contrast": 42,
+      "highlights": -49,
+      "shadows": 30,
+      "whites": 8,
+      "blacks": -23,
+      "temperature": 6,
+      "tint": 2,
+      "saturation": 9,
+      "vibrance": 14,
+      "clarity": 16,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "street-09",
+    "name": "Late Commute",
+    "category": "Street",
+    "settings": {
+      "exposure": -0.05,
+      "contrast": 24,
+      "highlights": -25,
+      "shadows": 35,
+      "whites": 12,
+      "blacks": -8,
+      "temperature": 2,
+      "tint": 4,
+      "saturation": 0,
+      "vibrance": 18,
+      "clarity": 4,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "street-10",
+    "name": "Analog Alley",
+    "category": "Street",
+    "settings": {
+      "exposure": -0.29,
+      "contrast": 30,
+      "highlights": -33,
+      "shadows": 40,
+      "whites": 4,
+      "blacks": -13,
+      "temperature": -6,
+      "tint": 0,
+      "saturation": 3,
+      "vibrance": 22,
+      "clarity": 8,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "street-11",
+    "name": "Hard Sun Street",
+    "category": "Street",
+    "settings": {
+      "exposure": -0.15,
+      "contrast": 36,
+      "highlights": -41,
+      "shadows": 20,
+      "whites": 8,
+      "blacks": -18,
+      "temperature": -1,
+      "tint": 2,
+      "saturation": 6,
+      "vibrance": 6,
+      "clarity": 12,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "street-12",
+    "name": "Blue Concrete",
+    "category": "Street",
+    "settings": {
+      "exposure": 0.06,
+      "contrast": 42,
+      "highlights": -49,
+      "shadows": 25,
+      "whites": 12,
+      "blacks": -23,
+      "temperature": 6,
+      "tint": 4,
+      "saturation": 9,
+      "vibrance": 10,
+      "clarity": 16,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "nature-01",
+    "name": "Forest Deep",
+    "category": "Nature",
+    "settings": {
+      "exposure": 0.06,
+      "contrast": 12,
+      "highlights": -25,
+      "shadows": 20,
+      "whites": 4,
+      "blacks": -8,
+      "temperature": -1,
+      "tint": 0,
+      "saturation": 8,
+      "vibrance": 6,
+      "clarity": 4,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": -10,
+          "s": 8,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "nature-02",
+    "name": "Emerald Garden",
+    "category": "Nature",
+    "settings": {
+      "exposure": -0.17,
+      "contrast": 18,
+      "highlights": -33,
+      "shadows": 25,
+      "whites": 8,
+      "blacks": -13,
+      "temperature": -9,
+      "tint": 2,
+      "saturation": 11,
+      "vibrance": 10,
+      "clarity": 8,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": -10,
+          "s": 8,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "nature-03",
+    "name": "Autumn Leaves",
+    "category": "Nature",
+    "settings": {
+      "exposure": -0.29,
+      "contrast": 24,
+      "highlights": -41,
+      "shadows": 30,
+      "whites": 12,
+      "blacks": -18,
+      "temperature": -14,
+      "tint": 4,
+      "saturation": 14,
+      "vibrance": 14,
+      "clarity": 12,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": -10,
+          "s": 8,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "nature-04",
+    "name": "Misty Mountain",
+    "category": "Nature",
+    "settings": {
+      "exposure": -0.03,
+      "contrast": 30,
+      "highlights": -49,
+      "shadows": 35,
+      "whites": 4,
+      "blacks": -23,
+      "temperature": -4,
+      "tint": 0,
+      "saturation": 17,
+      "vibrance": 18,
+      "clarity": 16,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": -10,
+          "s": 8,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "nature-05",
+    "name": "Ocean Breeze",
+    "category": "Nature",
+    "settings": {
+      "exposure": 0.02,
+      "contrast": 12,
+      "highlights": -25,
+      "shadows": 40,
+      "whites": 8,
+      "blacks": -8,
+      "temperature": -2,
+      "tint": 2,
+      "saturation": 8,
+      "vibrance": 22,
+      "clarity": 4,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": -10,
+          "s": 8,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "nature-06",
+    "name": "Tropical Pop",
+    "category": "Nature",
+    "settings": {
+      "exposure": -0.25,
+      "contrast": 18,
+      "highlights": -33,
+      "shadows": 20,
+      "whites": 12,
+      "blacks": -13,
+      "temperature": -12,
+      "tint": 4,
+      "saturation": 11,
+      "vibrance": 6,
+      "clarity": 8,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": -10,
+          "s": 8,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "nature-07",
+    "name": "Golden Meadow",
+    "category": "Nature",
+    "settings": {
+      "exposure": -0.23,
+      "contrast": 24,
+      "highlights": -41,
+      "shadows": 25,
+      "whites": 4,
+      "blacks": -18,
+      "temperature": -12,
+      "tint": 0,
+      "saturation": 14,
+      "vibrance": 10,
+      "clarity": 12,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": -10,
+          "s": 8,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "nature-08",
+    "name": "Mossy Shade",
+    "category": "Nature",
+    "settings": {
+      "exposure": 0.03,
+      "contrast": 30,
+      "highlights": -49,
+      "shadows": 30,
+      "whites": 8,
+      "blacks": -23,
+      "temperature": -1,
+      "tint": 2,
+      "saturation": 17,
+      "vibrance": 14,
+      "clarity": 16,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": -10,
+          "s": 8,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "nature-09",
+    "name": "Alpine Clear",
+    "category": "Nature",
+    "settings": {
+      "exposure": -0.05,
+      "contrast": 12,
+      "highlights": -25,
+      "shadows": 35,
+      "whites": 12,
+      "blacks": -8,
+      "temperature": -5,
+      "tint": 4,
+      "saturation": 8,
+      "vibrance": 18,
+      "clarity": 4,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": -10,
+          "s": 8,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "nature-10",
+    "name": "Wildflower Pastel",
+    "category": "Nature",
+    "settings": {
+      "exposure": -0.29,
+      "contrast": 18,
+      "highlights": -33,
+      "shadows": 40,
+      "whites": 4,
+      "blacks": -13,
+      "temperature": -14,
+      "tint": 0,
+      "saturation": 11,
+      "vibrance": 22,
+      "clarity": 8,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": -10,
+          "s": 8,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "nature-11",
+    "name": "Storm Coast",
+    "category": "Nature",
+    "settings": {
+      "exposure": -0.15,
+      "contrast": 24,
+      "highlights": -41,
+      "shadows": 20,
+      "whites": 8,
+      "blacks": -18,
+      "temperature": -9,
+      "tint": 2,
+      "saturation": 14,
+      "vibrance": 6,
+      "clarity": 12,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": -10,
+          "s": 8,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "nature-12",
+    "name": "Sunlit Leaves",
+    "category": "Nature",
+    "settings": {
+      "exposure": 0.06,
+      "contrast": 30,
+      "highlights": -49,
+      "shadows": 25,
+      "whites": 12,
+      "blacks": -23,
+      "temperature": -1,
+      "tint": 4,
+      "saturation": 17,
+      "vibrance": 10,
+      "clarity": 16,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": -10,
+          "s": 8,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "wedding-01",
+    "name": "Ivory Wedding",
+    "category": "Wedding",
+    "settings": {
+      "exposure": 0.3,
+      "contrast": 12,
+      "highlights": -25,
+      "shadows": 20,
+      "whites": 4,
+      "blacks": -8,
+      "temperature": 16,
+      "tint": 5,
+      "saturation": 0,
+      "vibrance": 6,
+      "clarity": 4,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "wedding-02",
+    "name": "Champagne Glow",
+    "category": "Wedding",
+    "settings": {
+      "exposure": 0.07,
+      "contrast": 18,
+      "highlights": -33,
+      "shadows": 25,
+      "whites": 8,
+      "blacks": -13,
+      "temperature": 8,
+      "tint": 7,
+      "saturation": 3,
+      "vibrance": 10,
+      "clarity": 8,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "wedding-03",
+    "name": "Airy Bride",
+    "category": "Wedding",
+    "settings": {
+      "exposure": -0.05,
+      "contrast": 24,
+      "highlights": -41,
+      "shadows": 30,
+      "whites": 12,
+      "blacks": -18,
+      "temperature": 3,
+      "tint": 9,
+      "saturation": 6,
+      "vibrance": 14,
+      "clarity": 12,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "wedding-04",
+    "name": "Classic Romance",
+    "category": "Wedding",
+    "settings": {
+      "exposure": 0.21,
+      "contrast": 30,
+      "highlights": -49,
+      "shadows": 35,
+      "whites": 4,
+      "blacks": -23,
+      "temperature": 13,
+      "tint": 5,
+      "saturation": 9,
+      "vibrance": 18,
+      "clarity": 16,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "wedding-05",
+    "name": "Blush Memory",
+    "category": "Wedding",
+    "settings": {
+      "exposure": 0.26,
+      "contrast": 12,
+      "highlights": -25,
+      "shadows": 40,
+      "whites": 8,
+      "blacks": -8,
+      "temperature": 15,
+      "tint": 7,
+      "saturation": 0,
+      "vibrance": 22,
+      "clarity": 4,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "wedding-06",
+    "name": "Elegant Neutral",
+    "category": "Wedding",
+    "settings": {
+      "exposure": -0.01,
+      "contrast": 18,
+      "highlights": -33,
+      "shadows": 20,
+      "whites": 12,
+      "blacks": -13,
+      "temperature": 5,
+      "tint": 9,
+      "saturation": 3,
+      "vibrance": 6,
+      "clarity": 8,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "wedding-07",
+    "name": "Candlelit Vows",
+    "category": "Wedding",
+    "settings": {
+      "exposure": 0.01,
+      "contrast": 24,
+      "highlights": -41,
+      "shadows": 25,
+      "whites": 4,
+      "blacks": -18,
+      "temperature": 5,
+      "tint": 5,
+      "saturation": 6,
+      "vibrance": 10,
+      "clarity": 12,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "wedding-08",
+    "name": "Garden Ceremony",
+    "category": "Wedding",
+    "settings": {
+      "exposure": 0.27,
+      "contrast": 30,
+      "highlights": -49,
+      "shadows": 30,
+      "whites": 8,
+      "blacks": -23,
+      "temperature": 16,
+      "tint": 7,
+      "saturation": 9,
+      "vibrance": 14,
+      "clarity": 16,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "wedding-09",
+    "name": "Soft Linen",
+    "category": "Wedding",
+    "settings": {
+      "exposure": 0.19,
+      "contrast": 12,
+      "highlights": -25,
+      "shadows": 35,
+      "whites": 12,
+      "blacks": -8,
+      "temperature": 12,
+      "tint": 9,
+      "saturation": 0,
+      "vibrance": 18,
+      "clarity": 4,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "wedding-10",
+    "name": "Golden Hour Vows",
+    "category": "Wedding",
+    "settings": {
+      "exposure": -0.05,
+      "contrast": 18,
+      "highlights": -33,
+      "shadows": 40,
+      "whites": 4,
+      "blacks": -13,
+      "temperature": 3,
+      "tint": 5,
+      "saturation": 3,
+      "vibrance": 22,
+      "clarity": 8,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "wedding-11",
+    "name": "Vintage Wedding",
+    "category": "Wedding",
+    "settings": {
+      "exposure": 0.09,
+      "contrast": 24,
+      "highlights": -41,
+      "shadows": 20,
+      "whites": 8,
+      "blacks": -18,
+      "temperature": 8,
+      "tint": 7,
+      "saturation": 6,
+      "vibrance": 6,
+      "clarity": 12,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "wedding-12",
+    "name": "Timeless White",
+    "category": "Wedding",
+    "settings": {
+      "exposure": 0.3,
+      "contrast": 30,
+      "highlights": -49,
+      "shadows": 25,
+      "whites": 12,
+      "blacks": -23,
+      "temperature": 16,
+      "tint": 9,
+      "saturation": 9,
+      "vibrance": 10,
+      "clarity": 16,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "vintage-01",
+    "name": "Kodak Warm",
+    "category": "Vintage",
+    "settings": {
+      "exposure": 0.3,
+      "contrast": 12,
+      "highlights": -25,
+      "shadows": 20,
+      "whites": 4,
+      "blacks": -8,
+      "temperature": 16,
+      "tint": 0,
+      "saturation": 0,
+      "vibrance": 6,
+      "clarity": 4,
+      "dehaze": 0,
+      "grain": 16,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": -5,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": -8,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "vintage-02",
+    "name": "Portra Soft",
+    "category": "Vintage",
+    "settings": {
+      "exposure": 0.07,
+      "contrast": 18,
+      "highlights": -33,
+      "shadows": 25,
+      "whites": 8,
+      "blacks": -13,
+      "temperature": 8,
+      "tint": 2,
+      "saturation": 3,
+      "vibrance": 10,
+      "clarity": 8,
+      "dehaze": 0,
+      "grain": 16,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": -5,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": -8,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "vintage-03",
+    "name": "Faded 90s",
+    "category": "Vintage",
+    "settings": {
+      "exposure": -0.05,
+      "contrast": 24,
+      "highlights": -41,
+      "shadows": 30,
+      "whites": 12,
+      "blacks": -18,
+      "temperature": 3,
+      "tint": 4,
+      "saturation": 6,
+      "vibrance": 14,
+      "clarity": 12,
+      "dehaze": 0,
+      "grain": 16,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": -5,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": -8,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "vintage-04",
+    "name": "Old Memories",
+    "category": "Vintage",
+    "settings": {
+      "exposure": 0.21,
+      "contrast": 30,
+      "highlights": -49,
+      "shadows": 35,
+      "whites": 4,
+      "blacks": -23,
+      "temperature": 13,
+      "tint": 0,
+      "saturation": 9,
+      "vibrance": 18,
+      "clarity": 16,
+      "dehaze": 0,
+      "grain": 16,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": -5,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": -8,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "vintage-05",
+    "name": "Amber Grain",
+    "category": "Vintage",
+    "settings": {
+      "exposure": 0.26,
+      "contrast": 12,
+      "highlights": -25,
+      "shadows": 40,
+      "whites": 8,
+      "blacks": -8,
+      "temperature": 15,
+      "tint": 2,
+      "saturation": 0,
+      "vibrance": 22,
+      "clarity": 4,
+      "dehaze": 0,
+      "grain": 16,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": -5,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": -8,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "vintage-06",
+    "name": "Retro Slide",
+    "category": "Vintage",
+    "settings": {
+      "exposure": -0.01,
+      "contrast": 18,
+      "highlights": -33,
+      "shadows": 20,
+      "whites": 12,
+      "blacks": -13,
+      "temperature": 5,
+      "tint": 4,
+      "saturation": 3,
+      "vibrance": 6,
+      "clarity": 8,
+      "dehaze": 0,
+      "grain": 16,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": -5,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": -8,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "vintage-07",
+    "name": "Dusty Rose",
+    "category": "Vintage",
+    "settings": {
+      "exposure": 0.01,
+      "contrast": 24,
+      "highlights": -41,
+      "shadows": 25,
+      "whites": 4,
+      "blacks": -18,
+      "temperature": 5,
+      "tint": 0,
+      "saturation": 6,
+      "vibrance": 10,
+      "clarity": 12,
+      "dehaze": 0,
+      "grain": 16,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": -5,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": -8,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "vintage-08",
+    "name": "Classic Negative",
+    "category": "Vintage",
+    "settings": {
+      "exposure": 0.27,
+      "contrast": 30,
+      "highlights": -49,
+      "shadows": 30,
+      "whites": 8,
+      "blacks": -23,
+      "temperature": 16,
+      "tint": 2,
+      "saturation": 9,
+      "vibrance": 14,
+      "clarity": 16,
+      "dehaze": 0,
+      "grain": 16,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": -5,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": -8,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "vintage-09",
+    "name": "Sepia Story",
+    "category": "Vintage",
+    "settings": {
+      "exposure": 0.19,
+      "contrast": 12,
+      "highlights": -25,
+      "shadows": 35,
+      "whites": 12,
+      "blacks": -8,
+      "temperature": 12,
+      "tint": 4,
+      "saturation": 0,
+      "vibrance": 18,
+      "clarity": 4,
+      "dehaze": 0,
+      "grain": 16,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": -5,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": -8,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "vintage-10",
+    "name": "Summer Cassette",
+    "category": "Vintage",
+    "settings": {
+      "exposure": -0.05,
+      "contrast": 18,
+      "highlights": -33,
+      "shadows": 40,
+      "whites": 4,
+      "blacks": -13,
+      "temperature": 3,
+      "tint": 0,
+      "saturation": 3,
+      "vibrance": 22,
+      "clarity": 8,
+      "dehaze": 0,
+      "grain": 16,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": -5,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": -8,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "vintage-11",
+    "name": "Faded Polaroid",
+    "category": "Vintage",
+    "settings": {
+      "exposure": 0.09,
+      "contrast": 24,
+      "highlights": -41,
+      "shadows": 20,
+      "whites": 8,
+      "blacks": -18,
+      "temperature": 8,
+      "tint": 2,
+      "saturation": 6,
+      "vibrance": 6,
+      "clarity": 12,
+      "dehaze": 0,
+      "grain": 16,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": -5,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": -8,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "vintage-12",
+    "name": "Analog Sunset",
+    "category": "Vintage",
+    "settings": {
+      "exposure": 0.3,
+      "contrast": 30,
+      "highlights": -49,
+      "shadows": 25,
+      "whites": 12,
+      "blacks": -23,
+      "temperature": 16,
+      "tint": 4,
+      "saturation": 9,
+      "vibrance": 10,
+      "clarity": 16,
+      "dehaze": 0,
+      "grain": 16,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": 0,
+          "s": -5,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": -8,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "night-01",
+    "name": "Night Clean",
+    "category": "Night",
+    "settings": {
+      "exposure": 0.06,
+      "contrast": 24,
+      "highlights": -25,
+      "shadows": 20,
+      "whites": 4,
+      "blacks": -8,
+      "temperature": -1,
+      "tint": 0,
+      "saturation": 0,
+      "vibrance": 6,
+      "clarity": 4,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": -8,
+          "s": 8,
+          "l": 2
+        },
+        "blue": {
+          "h": -8,
+          "s": 10,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "night-02",
+    "name": "Neon Cyan",
+    "category": "Night",
+    "settings": {
+      "exposure": -0.17,
+      "contrast": 30,
+      "highlights": -33,
+      "shadows": 25,
+      "whites": 8,
+      "blacks": -13,
+      "temperature": -9,
+      "tint": 2,
+      "saturation": 3,
+      "vibrance": 10,
+      "clarity": 8,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": -8,
+          "s": 8,
+          "l": 2
+        },
+        "blue": {
+          "h": -8,
+          "s": 10,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "night-03",
+    "name": "Neon Magenta",
+    "category": "Night",
+    "settings": {
+      "exposure": -0.29,
+      "contrast": 36,
+      "highlights": -41,
+      "shadows": 30,
+      "whites": 12,
+      "blacks": -18,
+      "temperature": -14,
+      "tint": 4,
+      "saturation": 6,
+      "vibrance": 14,
+      "clarity": 12,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": -8,
+          "s": 8,
+          "l": 2
+        },
+        "blue": {
+          "h": -8,
+          "s": 10,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "night-04",
+    "name": "Midnight Blue",
+    "category": "Night",
+    "settings": {
+      "exposure": -0.03,
+      "contrast": 42,
+      "highlights": -49,
+      "shadows": 35,
+      "whites": 4,
+      "blacks": -23,
+      "temperature": -4,
+      "tint": 0,
+      "saturation": 9,
+      "vibrance": 18,
+      "clarity": 16,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": -8,
+          "s": 8,
+          "l": 2
+        },
+        "blue": {
+          "h": -8,
+          "s": 10,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "night-05",
+    "name": "City Bokeh",
+    "category": "Night",
+    "settings": {
+      "exposure": 0.02,
+      "contrast": 24,
+      "highlights": -25,
+      "shadows": 40,
+      "whites": 8,
+      "blacks": -8,
+      "temperature": -2,
+      "tint": 2,
+      "saturation": 0,
+      "vibrance": 22,
+      "clarity": 4,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": -8,
+          "s": 8,
+          "l": 2
+        },
+        "blue": {
+          "h": -8,
+          "s": 10,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "night-06",
+    "name": "Warm Streetlamp",
+    "category": "Night",
+    "settings": {
+      "exposure": -0.25,
+      "contrast": 30,
+      "highlights": -33,
+      "shadows": 20,
+      "whites": 12,
+      "blacks": -13,
+      "temperature": -12,
+      "tint": 4,
+      "saturation": 3,
+      "vibrance": 6,
+      "clarity": 8,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": -8,
+          "s": 8,
+          "l": 2
+        },
+        "blue": {
+          "h": -8,
+          "s": 10,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "night-07",
+    "name": "Low Light Matte",
+    "category": "Night",
+    "settings": {
+      "exposure": -0.23,
+      "contrast": 36,
+      "highlights": -41,
+      "shadows": 25,
+      "whites": 4,
+      "blacks": -18,
+      "temperature": -12,
+      "tint": 0,
+      "saturation": 6,
+      "vibrance": 10,
+      "clarity": 12,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": -8,
+          "s": 8,
+          "l": 2
+        },
+        "blue": {
+          "h": -8,
+          "s": 10,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "night-08",
+    "name": "Electric Night",
+    "category": "Night",
+    "settings": {
+      "exposure": 0.03,
+      "contrast": 42,
+      "highlights": -49,
+      "shadows": 30,
+      "whites": 8,
+      "blacks": -23,
+      "temperature": -1,
+      "tint": 2,
+      "saturation": 9,
+      "vibrance": 14,
+      "clarity": 16,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": -8,
+          "s": 8,
+          "l": 2
+        },
+        "blue": {
+          "h": -8,
+          "s": 10,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "night-09",
+    "name": "Moonlit Silver",
+    "category": "Night",
+    "settings": {
+      "exposure": -0.05,
+      "contrast": 24,
+      "highlights": -25,
+      "shadows": 35,
+      "whites": 12,
+      "blacks": -8,
+      "temperature": -5,
+      "tint": 4,
+      "saturation": 0,
+      "vibrance": 18,
+      "clarity": 4,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": -8,
+          "s": 8,
+          "l": 2
+        },
+        "blue": {
+          "h": -8,
+          "s": 10,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "night-10",
+    "name": "After Rain",
+    "category": "Night",
+    "settings": {
+      "exposure": -0.29,
+      "contrast": 30,
+      "highlights": -33,
+      "shadows": 40,
+      "whites": 4,
+      "blacks": -13,
+      "temperature": -14,
+      "tint": 0,
+      "saturation": 3,
+      "vibrance": 22,
+      "clarity": 8,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": -8,
+          "s": 8,
+          "l": 2
+        },
+        "blue": {
+          "h": -8,
+          "s": 10,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "night-11",
+    "name": "Night Portrait",
+    "category": "Night",
+    "settings": {
+      "exposure": -0.15,
+      "contrast": 36,
+      "highlights": -41,
+      "shadows": 20,
+      "whites": 8,
+      "blacks": -18,
+      "temperature": -9,
+      "tint": 2,
+      "saturation": 6,
+      "vibrance": 6,
+      "clarity": 12,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": -8,
+          "s": 8,
+          "l": 2
+        },
+        "blue": {
+          "h": -8,
+          "s": 10,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "night-12",
+    "name": "Neon Alley",
+    "category": "Night",
+    "settings": {
+      "exposure": 0.06,
+      "contrast": 42,
+      "highlights": -49,
+      "shadows": 25,
+      "whites": 12,
+      "blacks": -23,
+      "temperature": -1,
+      "tint": 4,
+      "saturation": 9,
+      "vibrance": 10,
+      "clarity": 16,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": -8,
+          "s": 8,
+          "l": 2
+        },
+        "blue": {
+          "h": -8,
+          "s": 10,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "food-01",
+    "name": "Menu Warmth",
+    "category": "Food",
+    "settings": {
+      "exposure": 0.3,
+      "contrast": 12,
+      "highlights": -25,
+      "shadows": 20,
+      "whites": 4,
+      "blacks": -8,
+      "temperature": 16,
+      "tint": 0,
+      "saturation": 8,
+      "vibrance": 6,
+      "clarity": 4,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 6,
+          "l": 4
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "food-02",
+    "name": "Cafe Cream",
+    "category": "Food",
+    "settings": {
+      "exposure": 0.07,
+      "contrast": 18,
+      "highlights": -33,
+      "shadows": 25,
+      "whites": 8,
+      "blacks": -13,
+      "temperature": 8,
+      "tint": 2,
+      "saturation": 11,
+      "vibrance": 10,
+      "clarity": 8,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 6,
+          "l": 4
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "food-03",
+    "name": "Street Food Pop",
+    "category": "Food",
+    "settings": {
+      "exposure": -0.05,
+      "contrast": 24,
+      "highlights": -41,
+      "shadows": 30,
+      "whites": 12,
+      "blacks": -18,
+      "temperature": 3,
+      "tint": 4,
+      "saturation": 14,
+      "vibrance": 14,
+      "clarity": 12,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 6,
+          "l": 4
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "food-04",
+    "name": "Rich Umami",
+    "category": "Food",
+    "settings": {
+      "exposure": 0.21,
+      "contrast": 30,
+      "highlights": -49,
+      "shadows": 35,
+      "whites": 4,
+      "blacks": -23,
+      "temperature": 13,
+      "tint": 0,
+      "saturation": 17,
+      "vibrance": 18,
+      "clarity": 16,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 6,
+          "l": 4
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "food-05",
+    "name": "Fresh Greens",
+    "category": "Food",
+    "settings": {
+      "exposure": 0.26,
+      "contrast": 12,
+      "highlights": -25,
+      "shadows": 40,
+      "whites": 8,
+      "blacks": -8,
+      "temperature": 15,
+      "tint": 2,
+      "saturation": 8,
+      "vibrance": 22,
+      "clarity": 4,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 6,
+          "l": 4
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "food-06",
+    "name": "Bakery Gold",
+    "category": "Food",
+    "settings": {
+      "exposure": -0.01,
+      "contrast": 18,
+      "highlights": -33,
+      "shadows": 20,
+      "whites": 12,
+      "blacks": -13,
+      "temperature": 5,
+      "tint": 4,
+      "saturation": 11,
+      "vibrance": 6,
+      "clarity": 8,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 6,
+          "l": 4
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "food-07",
+    "name": "Sushi Clean",
+    "category": "Food",
+    "settings": {
+      "exposure": 0.01,
+      "contrast": 24,
+      "highlights": -41,
+      "shadows": 25,
+      "whites": 4,
+      "blacks": -18,
+      "temperature": 5,
+      "tint": 0,
+      "saturation": 14,
+      "vibrance": 10,
+      "clarity": 12,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 6,
+          "l": 4
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "food-08",
+    "name": "Dark Restaurant",
+    "category": "Food",
+    "settings": {
+      "exposure": 0.27,
+      "contrast": 30,
+      "highlights": -49,
+      "shadows": 30,
+      "whites": 8,
+      "blacks": -23,
+      "temperature": 16,
+      "tint": 2,
+      "saturation": 17,
+      "vibrance": 14,
+      "clarity": 16,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 6,
+          "l": 4
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "food-09",
+    "name": "Dessert Pastel",
+    "category": "Food",
+    "settings": {
+      "exposure": 0.19,
+      "contrast": 12,
+      "highlights": -25,
+      "shadows": 35,
+      "whites": 12,
+      "blacks": -8,
+      "temperature": 12,
+      "tint": 4,
+      "saturation": 8,
+      "vibrance": 18,
+      "clarity": 4,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 6,
+          "l": 4
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "food-10",
+    "name": "Grilled Smoke",
+    "category": "Food",
+    "settings": {
+      "exposure": -0.05,
+      "contrast": 18,
+      "highlights": -33,
+      "shadows": 40,
+      "whites": 4,
+      "blacks": -13,
+      "temperature": 3,
+      "tint": 0,
+      "saturation": 11,
+      "vibrance": 22,
+      "clarity": 8,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 6,
+          "l": 4
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "food-11",
+    "name": "Fruit Fresh",
+    "category": "Food",
+    "settings": {
+      "exposure": 0.09,
+      "contrast": 24,
+      "highlights": -41,
+      "shadows": 20,
+      "whites": 8,
+      "blacks": -18,
+      "temperature": 8,
+      "tint": 2,
+      "saturation": 14,
+      "vibrance": 6,
+      "clarity": 12,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 6,
+          "l": 4
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "food-12",
+    "name": "Coffee Roast",
+    "category": "Food",
+    "settings": {
+      "exposure": 0.3,
+      "contrast": 30,
+      "highlights": -49,
+      "shadows": 25,
+      "whites": 12,
+      "blacks": -23,
+      "temperature": 16,
+      "tint": 4,
+      "saturation": 17,
+      "vibrance": 10,
+      "clarity": 16,
+      "dehaze": 0,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 6,
+          "l": 4
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "travel-01",
+    "name": "Bali Sun",
+    "category": "Travel",
+    "settings": {
+      "exposure": 0.3,
+      "contrast": 12,
+      "highlights": -25,
+      "shadows": 20,
+      "whites": 4,
+      "blacks": -8,
+      "temperature": 16,
+      "tint": 0,
+      "saturation": 0,
+      "vibrance": 6,
+      "clarity": 4,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "travel-02",
+    "name": "Coastal Escape",
+    "category": "Travel",
+    "settings": {
+      "exposure": 0.07,
+      "contrast": 18,
+      "highlights": -33,
+      "shadows": 25,
+      "whites": 8,
+      "blacks": -13,
+      "temperature": 8,
+      "tint": 2,
+      "saturation": 3,
+      "vibrance": 10,
+      "clarity": 8,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "travel-03",
+    "name": "Mountain Air",
+    "category": "Travel",
+    "settings": {
+      "exposure": -0.05,
+      "contrast": 24,
+      "highlights": -41,
+      "shadows": 30,
+      "whites": 12,
+      "blacks": -18,
+      "temperature": 3,
+      "tint": 4,
+      "saturation": 6,
+      "vibrance": 14,
+      "clarity": 12,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "travel-04",
+    "name": "Desert Road",
+    "category": "Travel",
+    "settings": {
+      "exposure": 0.21,
+      "contrast": 30,
+      "highlights": -49,
+      "shadows": 35,
+      "whites": 4,
+      "blacks": -23,
+      "temperature": 13,
+      "tint": 0,
+      "saturation": 9,
+      "vibrance": 18,
+      "clarity": 16,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "travel-05",
+    "name": "European Summer",
+    "category": "Travel",
+    "settings": {
+      "exposure": 0.26,
+      "contrast": 12,
+      "highlights": -25,
+      "shadows": 40,
+      "whites": 8,
+      "blacks": -8,
+      "temperature": 15,
+      "tint": 2,
+      "saturation": 0,
+      "vibrance": 22,
+      "clarity": 4,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "travel-06",
+    "name": "Tropical Postcard",
+    "category": "Travel",
+    "settings": {
+      "exposure": -0.01,
+      "contrast": 18,
+      "highlights": -33,
+      "shadows": 20,
+      "whites": 12,
+      "blacks": -13,
+      "temperature": 5,
+      "tint": 4,
+      "saturation": 3,
+      "vibrance": 6,
+      "clarity": 8,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "travel-07",
+    "name": "Alley Explorer",
+    "category": "Travel",
+    "settings": {
+      "exposure": 0.01,
+      "contrast": 24,
+      "highlights": -41,
+      "shadows": 25,
+      "whites": 4,
+      "blacks": -18,
+      "temperature": 5,
+      "tint": 0,
+      "saturation": 6,
+      "vibrance": 10,
+      "clarity": 12,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "travel-08",
+    "name": "Road Trip Film",
+    "category": "Travel",
+    "settings": {
+      "exposure": 0.27,
+      "contrast": 30,
+      "highlights": -49,
+      "shadows": 30,
+      "whites": 8,
+      "blacks": -23,
+      "temperature": 16,
+      "tint": 2,
+      "saturation": 9,
+      "vibrance": 14,
+      "clarity": 16,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "travel-09",
+    "name": "Island Haze",
+    "category": "Travel",
+    "settings": {
+      "exposure": 0.19,
+      "contrast": 12,
+      "highlights": -25,
+      "shadows": 35,
+      "whites": 12,
+      "blacks": -8,
+      "temperature": 12,
+      "tint": 4,
+      "saturation": 0,
+      "vibrance": 18,
+      "clarity": 4,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "travel-10",
+    "name": "Desaturated Journey",
+    "category": "Travel",
+    "settings": {
+      "exposure": -0.05,
+      "contrast": 18,
+      "highlights": -33,
+      "shadows": 40,
+      "whites": 4,
+      "blacks": -13,
+      "temperature": 3,
+      "tint": 0,
+      "saturation": 3,
+      "vibrance": 22,
+      "clarity": 8,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "travel-11",
+    "name": "Sunset Horizon",
+    "category": "Travel",
+    "settings": {
+      "exposure": 0.09,
+      "contrast": 24,
+      "highlights": -41,
+      "shadows": 20,
+      "whites": 8,
+      "blacks": -18,
+      "temperature": 8,
+      "tint": 2,
+      "saturation": 6,
+      "vibrance": 6,
+      "clarity": 12,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "travel-12",
+    "name": "Blue Expedition",
+    "category": "Travel",
+    "settings": {
+      "exposure": 0.3,
+      "contrast": 30,
+      "highlights": -49,
+      "shadows": 25,
+      "whites": 12,
+      "blacks": -23,
+      "temperature": 16,
+      "tint": 4,
+      "saturation": 9,
+      "vibrance": 10,
+      "clarity": 16,
+      "dehaze": 5,
+      "grain": 0,
+      "vignette": 2,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": -2,
+          "s": 0,
+          "l": 4
+        },
+        "yellow": {
+          "h": -8,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "black-white-01",
+    "name": "Classic B&W",
+    "category": "Black & White",
+    "settings": {
+      "exposure": 0.06,
+      "contrast": 12,
+      "highlights": -25,
+      "shadows": 20,
+      "whites": 4,
+      "blacks": -8,
+      "temperature": 6,
+      "tint": 0,
+      "saturation": -100,
+      "vibrance": 0,
+      "clarity": 4,
+      "dehaze": 0,
+      "grain": 10,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "black-white-02",
+    "name": "Silver Contrast",
+    "category": "Black & White",
+    "settings": {
+      "exposure": -0.17,
+      "contrast": 18,
+      "highlights": -33,
+      "shadows": 25,
+      "whites": 8,
+      "blacks": -13,
+      "temperature": -1,
+      "tint": 2,
+      "saturation": -100,
+      "vibrance": 0,
+      "clarity": 8,
+      "dehaze": 0,
+      "grain": 10,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "black-white-03",
+    "name": "Soft Monochrome",
+    "category": "Black & White",
+    "settings": {
+      "exposure": -0.29,
+      "contrast": 24,
+      "highlights": -41,
+      "shadows": 30,
+      "whites": 12,
+      "blacks": -18,
+      "temperature": -6,
+      "tint": 4,
+      "saturation": -100,
+      "vibrance": 0,
+      "clarity": 12,
+      "dehaze": 0,
+      "grain": 10,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "black-white-04",
+    "name": "Noir Portrait",
+    "category": "Black & White",
+    "settings": {
+      "exposure": -0.03,
+      "contrast": 30,
+      "highlights": -49,
+      "shadows": 35,
+      "whites": 4,
+      "blacks": -23,
+      "temperature": 3,
+      "tint": 0,
+      "saturation": -100,
+      "vibrance": 0,
+      "clarity": 16,
+      "dehaze": 0,
+      "grain": 10,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "black-white-05",
+    "name": "Matte Mono",
+    "category": "Black & White",
+    "settings": {
+      "exposure": 0.02,
+      "contrast": 12,
+      "highlights": -25,
+      "shadows": 40,
+      "whites": 8,
+      "blacks": -8,
+      "temperature": 5,
+      "tint": 2,
+      "saturation": -100,
+      "vibrance": 0,
+      "clarity": 4,
+      "dehaze": 0,
+      "grain": 10,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "black-white-06",
+    "name": "High Key Mono",
+    "category": "Black & White",
+    "settings": {
+      "exposure": -0.25,
+      "contrast": 18,
+      "highlights": -33,
+      "shadows": 20,
+      "whites": 12,
+      "blacks": -13,
+      "temperature": -4,
+      "tint": 4,
+      "saturation": -100,
+      "vibrance": 0,
+      "clarity": 8,
+      "dehaze": 0,
+      "grain": 10,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "black-white-07",
+    "name": "Low Key Mono",
+    "category": "Black & White",
+    "settings": {
+      "exposure": -0.23,
+      "contrast": 24,
+      "highlights": -41,
+      "shadows": 25,
+      "whites": 4,
+      "blacks": -18,
+      "temperature": -4,
+      "tint": 0,
+      "saturation": -100,
+      "vibrance": 0,
+      "clarity": 12,
+      "dehaze": 0,
+      "grain": 10,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "black-white-08",
+    "name": "Street Grain",
+    "category": "Black & White",
+    "settings": {
+      "exposure": 0.03,
+      "contrast": 30,
+      "highlights": -49,
+      "shadows": 30,
+      "whites": 8,
+      "blacks": -23,
+      "temperature": 6,
+      "tint": 2,
+      "saturation": -100,
+      "vibrance": 0,
+      "clarity": 16,
+      "dehaze": 0,
+      "grain": 10,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "black-white-09",
+    "name": "Fine Art Mono",
+    "category": "Black & White",
+    "settings": {
+      "exposure": -0.05,
+      "contrast": 12,
+      "highlights": -25,
+      "shadows": 35,
+      "whites": 12,
+      "blacks": -8,
+      "temperature": 2,
+      "tint": 4,
+      "saturation": -100,
+      "vibrance": 0,
+      "clarity": 4,
+      "dehaze": 0,
+      "grain": 10,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "black-white-10",
+    "name": "Warm Sepia Mono",
+    "category": "Black & White",
+    "settings": {
+      "exposure": -0.29,
+      "contrast": 18,
+      "highlights": -33,
+      "shadows": 40,
+      "whites": 4,
+      "blacks": -13,
+      "temperature": -6,
+      "tint": 0,
+      "saturation": -100,
+      "vibrance": 0,
+      "clarity": 8,
+      "dehaze": 0,
+      "grain": 10,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 4,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "black-white-11",
+    "name": "Documentary",
+    "category": "Black & White",
+    "settings": {
+      "exposure": -0.15,
+      "contrast": 24,
+      "highlights": -41,
+      "shadows": 20,
+      "whites": 8,
+      "blacks": -18,
+      "temperature": -1,
+      "tint": 2,
+      "saturation": -100,
+      "vibrance": 0,
+      "clarity": 12,
+      "dehaze": 0,
+      "grain": 10,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "black-white-12",
+    "name": "Crisp Mono",
+    "category": "Black & White",
+    "settings": {
+      "exposure": 0.06,
+      "contrast": 30,
+      "highlights": -49,
+      "shadows": 25,
+      "whites": 12,
+      "blacks": -23,
+      "temperature": 6,
+      "tint": 4,
+      "saturation": -100,
+      "vibrance": 0,
+      "clarity": 16,
+      "dehaze": 0,
+      "grain": 10,
+      "vignette": 12,
+      "hsl": {
+        "red": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "orange": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "yellow": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "green": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "aqua": {
+          "h": 0,
+          "s": 0,
+          "l": 2
+        },
+        "blue": {
+          "h": 0,
+          "s": 0,
+          "l": -2
+        },
+        "purple": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "magenta": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      }
+    }
+  }
+];
+
+window.PRESET_CATEGORIES = [...new Set(window.PHOTO_PRESETS.map(p => p.category))];
+window.getPresetsByCategory = (category = 'All') => category === 'All' ? window.PHOTO_PRESETS : window.PHOTO_PRESETS.filter(p => p.category === category);
+window.findPreset = (query = '') => { const q = query.trim().toLowerCase(); return window.PHOTO_PRESETS.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)); };
+
+
 const $=id=>document.getElementById(id);
 const settings=[
  ['Brightness','brightness',100,70,140,1,'%'],
@@ -113,39 +7706,30 @@ function setPreset(name){
  applyFilter();
 }
 
-function analyzePhoto(img){
- const c=document.createElement('canvas'),ctx=c.getContext('2d',{willReadFrequently:true});
- const scale=Math.min(1,240/Math.max(img.naturalWidth,img.naturalHeight));
- c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));
- ctx.drawImage(img,0,0,c.width,c.height);
- const d=ctx.getImageData(0,0,c.width,c.height).data;
- let lum=0,sat=0,n=0,lo=0,hi=0;
- for(let i=0;i<d.length;i+=16){
-  const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255;
-  const l=.2126*r+.7152*g+.0722*b;
-  const mx=Math.max(r,g,b),mn=Math.min(r,g,b);
-  lum+=l;sat+=(mx-mn)/(mx||1);if(l<.16)lo++;if(l>.86)hi++;n++;
- }
- return {mean:lum/n, saturation:sat/n, shadows:lo/n, highlights:hi/n};
-}
-function autoProEdit(){
- if(!original)return;
- const a=analyzePhoto(original);
- const brightness=Math.max(94,Math.min(116,Math.round(104+(0.48-a.mean)*25)));
- const contrast=Math.max(103,Math.min(119,Math.round(108+(a.shadows+a.highlights)*15)));
- const highlights=Math.max(-38,Math.min(-8,Math.round(-12-a.highlights*38)));
- const shadows=Math.max(8,Math.min(34,Math.round(12+a.shadows*45)));
- const saturation=Math.max(94,Math.min(110,Math.round(104+(0.28-a.saturation)*15)));
- const warmth=Math.max(-4,Math.min(7,Math.round((a.mean<.38?2:0))));
- values={brightness,contrast,highlights,shadows,saturation,warmth,sharpness:12,vignette:9};
- settings.forEach(([l,k,v,min,max,step,unit])=>{
-  $(k).value=values[k];$(k+'Val').textContent=values[k]+unit;
- });
+const presetDefaults={brightness:103,contrast:108,highlights:-12,shadows:15,saturation:105,warmth:0,sharpness:10,vignette:8};
+let activeProPreset=null;
+const presetCategories=['All',...new Set(window.PHOTO_PRESETS.map(p=>p.category))];
+presetCategories.slice(1).forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;$('presetCategory').appendChild(o)});
+function mapPreset(p){
+ const s=p.settings, strength=+$('presetStrength').value/100;
+ const target={brightness:100+(s.exposure*12)+(s.whites*.12),contrast:100+(s.contrast*.45),highlights:s.highlights*.55,shadows:s.shadows*.55,saturation:100+(s.saturation*.45),warmth:s.temperature*.7,sharpness:Math.max(0,Math.min(35,8+s.clarity*.65)),vignette:s.vignette*.75};
+ values={};Object.keys(presetDefaults).forEach(k=>values[k]=Math.round(presetDefaults[k]+((target[k]??presetDefaults[k])-presetDefaults[k])*strength));
+ settings.forEach(([l,k,v,min,max,step,unit])=>{$(k).value=values[k];$(k+'Val').textContent=values[k]+unit});
  document.querySelectorAll('.preset').forEach(b=>b.classList.remove('active'));
- applyFilter();
+ activeProPreset=p.id;renderProPresets();applyFilter();
 }
+function renderProPresets(){
+ const q=$('presetSearch').value.trim().toLowerCase(),cat=$('presetCategory').value;
+ const list=window.PHOTO_PRESETS.filter(p=>(cat==='All'||p.category===cat)&&(!q||(p.name+' '+p.category).toLowerCase().includes(q)));
+ $('presetCount').textContent=list.length+' / 120 LOOKS';
+ $('proPresets').innerHTML=list.map(p=>`<button class="preset preset-card ${p.id===activeProPreset?'active':''}" data-pro-id="${p.id}"><span>✦</span>${p.name}<small>${p.category}</small></button>`).join('');
+ $('proPresets').querySelectorAll('[data-pro-id]').forEach(b=>b.addEventListener('click',()=>{if(original)mapPreset(window.PHOTO_PRESETS.find(p=>p.id===b.dataset.proId));else alert('Pilih foto terlebih dahulu.')}));
+}
+$('presetSearch').addEventListener('input',renderProPresets);$('presetCategory').addEventListener('change',renderProPresets);
+$('presetStrength').addEventListener('input',e=>{$('presetStrengthVal').textContent=e.target.value+'%';if(activeProPreset&&original)mapPreset(window.PHOTO_PRESETS.find(p=>p.id===activeProPreset))});
 
 buildControls();
+renderProPresets();
 document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click',()=>{if(original)setPreset(b.dataset.preset)}));
 $('file').addEventListener('change',e=>{
  const file=e.target.files[0];if(!file)return;
@@ -154,13 +7738,14 @@ $('file').addEventListener('change',e=>{
  originalURL=URL.createObjectURL(file);original=new Image();
  original.onload=()=>{
   $('preview').src=originalURL;$('previewWrap').style.display='block';$('empty').style.display='none';
+  $('photoMeta').textContent=`${original.naturalWidth} × ${original.naturalHeight} px · ${(file.size/1024/1024).toFixed(2)} MB · ${file.type||'Image'}`;
   ['compareBtn','resetBtn','autoBtn','exportBtn'].forEach(id=>$(id).disabled=false);
   setPreset('natural');
  };
  original.onerror=()=>alert('Foto tidak dapat dibuka. Coba pilih foto lain.');
  original.src=originalURL;
 });
-$('autoBtn').addEventListener('click',autoProEdit);
+$('autoBtn').addEventListener('click',()=>setPreset('natural'));
 $('resetBtn').addEventListener('click',()=>setPreset('natural'));
 $('compareBtn').addEventListener('click',()=>{
  showOriginal=!showOriginal;$('compareBtn').textContent=showOriginal?'Kembali ke hasil edit':'Tekan untuk lihat asli';
@@ -168,23 +7753,12 @@ $('compareBtn').addEventListener('click',()=>{
 });
 $('exportBtn').addEventListener('click',()=>{
  if(!original)return;
- const maxSide=4096,scale=Math.min(1,maxSide/Math.max(original.naturalWidth,original.naturalHeight));
+ const maxSide=Number($('exportSize').value)||4096,scale=Math.min(1,maxSide/Math.max(original.naturalWidth,original.naturalHeight));
  const w=Math.round(original.naturalWidth*scale),h=Math.round(original.naturalHeight*scale);
  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
  const ctx=canvas.getContext('2d');
  ctx.filter=filterString();ctx.drawImage(original,0,0,w,h);ctx.filter='none';
  const data=ctx.getImageData(0,0,w,h),pix=data.data;
- // Subtle highlight recovery and shadow lift, applied per pixel for the exported image.
- const sh=values.shadows/100, hi=values.highlights/100;
- for(let i=0;i<pix.length;i+=4){
-  const y=(.2126*pix[i]+.7152*pix[i+1]+.0722*pix[i+2])/255;
-  const shadow=(1-y)*(1-y)*sh*0.72;
-  const highlight=y*y*hi*0.72;
-  const delta=(shadow+highlight)*255;
-  pix[i]=Math.max(0,Math.min(255,pix[i]+delta));
-  pix[i+1]=Math.max(0,Math.min(255,pix[i+1]+delta));
-  pix[i+2]=Math.max(0,Math.min(255,pix[i+2]+delta));
- }
  const sharp=values.sharpness/100;
  if(sharp>0){
   const src=new Uint8ClampedArray(pix);
@@ -201,7 +7775,7 @@ $('exportBtn').addEventListener('click',()=>{
  }
  canvas.toBlob(blob=>{
   if(!blob){alert('Ekspor gagal. Coba foto dengan ukuran lebih kecil.');return}
-  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='PROCAM-Natural-Pro.jpg';a.click();
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='PROCAM-AI-STUDIO-V3.jpg';a.click();
   setTimeout(()=>URL.revokeObjectURL(url),3000);
  },'image/jpeg',.96);
 });
